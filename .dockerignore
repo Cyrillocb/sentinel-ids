@@ -1,0 +1,13 @@
+**/__pycache__
+**/*.pyc
+dashboard/node_modules
+dashboard/dist
+.git
+*.db
+hids_baseline.json
+# jeux de données et modèles entraînés : inutiles dans les images target-*/
+# attacker (seul le conteneur ids en a besoin, et il monte le code en direct,
+# sans COPY) -- les exclure évite un contexte de build de plusieurs Go.
+data/
+models/
+analysis/figures

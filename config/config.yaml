@@ -1,0 +1,110 @@
+# ============================================================
+#  Configuration de SENTINEL-IDS  —  LAN-TP (VirtualBox)
+# ============================================================
+# Plan d'adressage du réseau interne "LAN-TP" (à adapter à ton lab) :
+#   192.168.56.10  -> Manager + Dashboard (VM Ubuntu "IDS")
+#   192.168.56.20  -> VM Ubuntu (cible / HIDS)
+#   192.168.56.30  -> VM Windows (cible / HIDS)
+#   192.168.56.40  -> VM Kali (attaquant)
+#   192.168.56.1   -> Passerelle / routeur
+
+manager:
+  host: "0.0.0.0"
+  port: 8000
+  db_path: "ids.db"
+  # Le manager corrèle et diffuse les alertes vers le dashboard (WebSocket).
+  # Clé partagée exigée des capteurs pour poster des alertes (null = ouvert).
+  sensor_key: null
+  # --- Authentification du tableau de bord (écran de connexion) ---
+  auth:
+    enabled: true
+    username: "admin"
+    # Empreinte pbkdf2 du mot de passe (défaut : "admin").
+    # Régénérer :  python tools/hash_password.py "monNouveauMotDePasse"
+    password_hash: "pbkdf2_sha256$n3hb1IfskeWcYmOXdPr2Pg==$f2Q3N/dZ7KIBAIAZorq+T/oABwSW+OWWMDUNL9JBEWw="
+    secret: "tudoismechangercyrilloCB"   # clé de signature des jetons — À CHANGER
+    token_ttl_min: 120
+  # --- TLS : chiffrement des canaux (HTTPS + WSS) ---
+  tls:
+    enabled: true
+    certfile: "certs/server.crt"
+    keyfile: "certs/server.key"
+
+network:
+  lan_cidr: "192.168.56.0/24"
+  gateway_ip: "192.168.56.1"
+  gateway_mac: null        # rempli automatiquement au démarrage si null
+
+nids:
+  sensor_id: "nids-01"
+  interface: "enp0s8"      # interface reliée au réseau interne LAN-TP
+  bpf_filter: "ip or arp"  # filtre de capture (BPF)
+  manager_url: "https://192.168.56.10:8000/api/ingest"
+  # Vérification du certificat du manager : chemin du .crt à approuver,
+  # ou false pour ne pas vérifier (certificat auto-signé de lab).
+  manager_ca: false
+  flow_timeout: 15         # secondes avant de clôturer un flux inactif
+  anomaly:
+    enabled: true
+    model_path: "models/anomaly_rf.joblib"   # ou "models/anomaly_xgb.joblib"
+    scaler_path: "models/scaler.joblib"
+    threshold: 0.55        # score au-dessus duquel un flux est jugé anormal
+    autoencoder:
+      enabled: true
+      model_path: "models/autoencoder.joblib"  # filet de sécurité (flux inconnus)
+  # Seuils des détecteurs par signature (moteur misuse)
+  signatures:
+    port_scan:
+      distinct_ports: 15
+      window_sec: 5
+    syn_flood:
+      syn_count: 100
+      window_sec: 3
+    icmp_flood:
+      icmp_count: 120
+      window_sec: 3
+    brute_force:
+      attempts: 8
+      window_sec: 20
+      ports: [22, 21, 23, 3389, 3306, 445]
+    stealth_scan:            # scans furtifs TCP : FIN / NULL / XMAS
+      distinct_ports: 10
+      window_sec: 5
+    udp_scan:                # balayage de ports UDP
+      distinct_ports: 15
+      window_sec: 5
+    udp_flood:               # inondation UDP (DoS)
+      udp_count: 150
+      window_sec: 3
+    dns_tunnel:              # tunneling DNS (exfiltration/C2)
+      qname_len: 50
+      count: 5
+      window_sec: 10
+    smb:                     # exploitation SMB / EternalBlue
+      enabled: true
+    arp_spoof:
+      enabled: true        # détecte les changements de couple IP<->MAC
+
+hids:
+  # À déployer sur chaque hôte à surveiller (Ubuntu et Windows).
+  manager_url: "https://192.168.56.10:8000/api/ingest"
+  manager_ca: false
+  poll_interval: 3
+  file_integrity:
+    enabled: true
+    watch:
+      - "/etc/passwd"
+      - "/etc/shadow"
+      - "/etc/hosts"
+      - "/etc/ssh/sshd_config"
+      - "/etc/crontab"
+    baseline_path: "hids_baseline.json"
+  auth_log:
+    enabled: true
+    path: "/var/log/auth.log"      # Windows: journal Security via l'agent PowerShell
+    brute_force_threshold: 5
+    window_sec: 60
+  process_monitor:
+    enabled: true
+    suspicious_names: ["nc", "ncat", "socat", "nmap", "hydra", "mimikatz", "meterpreter"]
+    cpu_alert_pct: 90

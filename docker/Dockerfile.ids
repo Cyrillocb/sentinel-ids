@@ -1,0 +1,18 @@
+# VM-IDS  ->  conteneur "ids" : Manager + NIDS + Dashboard
+FROM python:3.12-slim
+
+# Dépendances système pour la capture réseau (scapy/libpcap) et le diagnostic
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        tcpdump libpcap0.8 iproute2 iputils-ping curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY docker/requirements-ids.txt /tmp/req.txt
+RUN pip install --no-cache-dir -r /tmp/req.txt
+
+# Le code est monté en volume (docker-compose) : pas de COPY du projet ici.
+COPY docker/entrypoint-ids.sh /usr/local/bin/entrypoint-ids.sh
+RUN chmod +x /usr/local/bin/entrypoint-ids.sh
+
+EXPOSE 8000
+ENTRYPOINT ["/usr/local/bin/entrypoint-ids.sh"]

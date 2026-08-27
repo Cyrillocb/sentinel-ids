@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Cible de démonstration (signatures)</title></head>
+<body>
+<h1>Cible HTTP en clair — démonstration des signatures NIDS</h1>
+<p>Écoute en clair sur le port 8081 de l'hôte IDS (192.168.56.10), à des fins de
+démonstration uniquement : le trafic attaquant → cible sur ce même conteneur
+reste visible du capteur NIDS quelle que soit la topologie du réseau Docker
+(le trafic inter-conteneurs est commuté par le pont Docker et n'est, lui, pas
+visible du capteur — voir le mémoire, section limites).</p>
+</body>
+</html>

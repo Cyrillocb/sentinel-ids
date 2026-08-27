@@ -1,0 +1,20 @@
+# --- Manager (VM IDS 192.168.56.10) ---
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pyyaml==6.0.2
+
+# --- NIDS (VM IDS, capture réseau) ---
+scapy==2.5.0
+requests==2.32.3
+
+# --- HIDS (VM Ubuntu / Windows cibles) ---
+psutil==6.0.0
+
+# --- Machine Learning (entraînement + évaluation) ---
+scikit-learn==1.5.2
+numpy==2.1.1
+pandas==2.2.2
+matplotlib==3.9.2
+seaborn==0.13.2
+joblib==1.4.2
+xgboost>=2.0

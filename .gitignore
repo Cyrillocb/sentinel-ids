@@ -1,0 +1,37 @@
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# --- Node / dashboard React ---
+dashboard/node_modules/
+dashboard/dist/
+
+# --- Données volumineuses et modèles entraînés (voir README : à régénérer
+# localement via ml/train.py / ml/generate_dataset.py, pas versionnés ici) ---
+data/
+models/
+analysis/figures/
+analysis/*.csv
+analysis/*.json
+
+# --- État runtime / secrets locaux ---
+*.db
+hids_baseline.json
+certs/
+
+# --- Ruleset source brut (Emerging Threats Open, ~140k lignes) : simple
+# entrée pour tools/import_rules.py, non lu au runtime. Le résultat curé
+# (config/signatures.imported.rules) est, lui, versionné. ---
+emerging-all.rules
+
+# --- Archives redondantes (contenu déjà versionné en clair) ---
+ml.zip
+
+# --- Éditeurs / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

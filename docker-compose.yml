@@ -1,0 +1,58 @@
+# ============================================================
+#  SENTINEL-IDS — équivalent Docker du lab VirtualBox "LAN-TP"
+#  Réseau : 192.168.56.0/24 (mêmes IP que le lab d'origine)
+#    ids            192.168.56.10   Manager + NIDS + Dashboard
+#    target-ubuntu  192.168.56.20   Cible + agent HIDS
+#    target-2       192.168.56.30   Cible + agent HIDS (remplace la VM Windows)
+#    attacker       192.168.56.40   Attaquant (outils Kali natifs, sans le projet)
+# ============================================================
+
+networks:
+  lan-tp:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.56.0/24
+          gateway: 192.168.56.1
+
+services:
+  ids:
+    build: { context: ., dockerfile: docker/Dockerfile.ids }
+    container_name: ids
+    hostname: ids
+    networks:
+      lan-tp: { ipv4_address: 192.168.56.10 }
+    ports:
+      - "8000:8000"                 # dashboard + API accessibles sur https://localhost:8000
+    environment:
+      IDS_CONFIG: /app/docker/config.docker.yaml
+    volumes:
+      - ./:/app                     # code monté en direct (édition sans rebuild)
+    cap_add: [NET_ADMIN, NET_RAW]   # requis pour la capture réseau (scapy)
+
+  target-ubuntu:
+    build: { context: ., dockerfile: docker/Dockerfile.target }
+    container_name: target-ubuntu
+    hostname: target-ubuntu
+    networks:
+      lan-tp: { ipv4_address: 192.168.56.20 }
+    depends_on: [ids]
+
+  target-2:
+    build: { context: ., dockerfile: docker/Dockerfile.target }
+    container_name: target-2
+    hostname: target-2
+    networks:
+      lan-tp: { ipv4_address: 192.168.56.30 }
+    depends_on: [ids]
+
+  attacker:
+    build: { context: ., dockerfile: docker/Dockerfile.attacker }
+    container_name: attacker
+    hostname: attacker
+    networks:
+      lan-tp: { ipv4_address: 192.168.56.40 }
+    volumes:
+      - ./:/app                     # attacks/*.py monté en direct (édition sans rebuild)
+    cap_add: [NET_ADMIN, NET_RAW]   # requis pour nmap -sS, hping3, arpspoof, scapy
+    depends_on: [ids]

@@ -1,0 +1,16 @@
+# VM-Kali  ->  conteneur "attaquant" : outils Kali natifs + scripts attacks/*.py du projet
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        nmap hping3 hydra dsniff iputils-ping iproute2 net-tools curl \
+        python3 python3-pip openssh-client sshpass \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY docker/requirements-attacker.txt /tmp/req.txt
+RUN pip install --no-cache-dir --break-system-packages -r /tmp/req.txt
+
+# Le code (attacks/*.py) est monté en volume (docker-compose) : pas de COPY ici.
+
+# Reste actif pour permettre les "docker exec" interactifs (attacks/*.py lancés à la demande).
+CMD ["sleep", "infinity"]
