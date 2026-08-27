@@ -4,8 +4,8 @@ uvicorn[standard]==0.30.6
 pyyaml==6.0.2
 
 # --- NIDS (VM IDS, capture réseau) ---
-scapy==2.5.0
-requests==2.32.3
+scapy==2.7.0rc1
+requests==2.33.0
 
 # --- HIDS (VM Ubuntu / Windows cibles) ---
 psutil==6.0.0

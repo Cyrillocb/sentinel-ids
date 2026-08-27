@@ -1,8 +1,8 @@
 fastapi==0.115.0
 uvicorn[standard]==0.30.6
 pyyaml==6.0.2
-scapy==2.5.0
-requests==2.32.3
+scapy==2.7.0rc1
+requests==2.33.0
 scikit-learn==1.5.2
 numpy==2.1.1
 joblib==1.4.2
